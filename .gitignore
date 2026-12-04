@@ -1,0 +1,18 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+
+# IDE files
+.vs/
+.idea/
+
+# SQLite database files (generated at runtime)
+src/ConfigMaster.Web/App_Data/*.db
+src/ConfigMaster.Web/App_Data/*.db-shm
+src/ConfigMaster.Web/App_Data/*.db-wal
+
+# Logs
+logs/
+*.log
