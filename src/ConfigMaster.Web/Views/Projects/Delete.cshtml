@@ -1,0 +1,31 @@
+@model Project
+@{
+    ViewData["Title"] = "Delete project";
+}
+
+<div class="mb-4">
+    <div class="text-muted small text-uppercase">Projects</div>
+    <h1 class="h3 mb-0" id="delete-project-title">Delete project</h1>
+</div>
+
+<div class="alert alert-warning" id="delete-project-warning" role="alert">
+    The project will be deleted along with all of its feature flags and configuration entries. This action cannot be undone.
+</div>
+
+<div class="card col-lg-7 mb-3">
+    <div class="card-body">
+        <div class="detail-label">Name</div>
+        <div class="fs-5 fw-semibold mb-3" id="delete-project-name">@Model.Name</div>
+
+        <div class="detail-label">Description</div>
+        <div class="mb-3" id="delete-project-description">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</div>
+
+        <div class="detail-label">Created</div>
+        <div id="delete-project-created">@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+    </div>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" id="delete-project-form">
+    <button type="submit" class="btn btn-danger" id="btn-confirm-delete-project">Delete project</button>
+    <a class="btn btn-outline-secondary" id="btn-cancel-delete-project" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>

@@ -1,0 +1,137 @@
+@model Project
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="text-muted small text-uppercase mb-1">Project</div>
+        <h1 class="h3 mb-1" id="project-name-value">@Model.Name</h1>
+        <p class="text-muted mb-0" id="project-description-value">
+            @(string.IsNullOrWhiteSpace(Model.Description) ? "No description" : Model.Description)
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" id="btn-back-projects" asp-action="Index">Back</a>
+        <a class="btn btn-primary" id="btn-edit-project-details" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-danger" id="btn-delete-project-details" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="detail-label">Identifier</div>
+                <div class="code-text small mb-3" id="project-id-value">@Model.Id</div>
+
+                <div class="detail-label">Created</div>
+                <div id="project-created-value">@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-wrap gap-4 align-items-center">
+                <div>
+                    <div class="stat-value" id="project-flag-count">@Model.FeatureFlags.Count</div>
+                    <div class="text-muted small">feature flags</div>
+                </div>
+                <div>
+                    <div class="stat-value text-success" id="project-enabled-flag-count">@Model.FeatureFlags.Count(flag => flag.Enabled)</div>
+                    <div class="text-muted small">enabled</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="project-config-count">@Model.ConfigEntries.Count</div>
+                    <div class="text-muted small">configuration entries</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Feature flags</span>
+        <a class="btn btn-sm btn-outline-primary" id="btn-add-flag-to-project"
+           asp-controller="FeatureFlags" asp-action="Create" asp-route-projectId="@Model.Id">+ Add flag</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="project-flags-table">
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Status</th>
+                    <th>Description</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.FeatureFlags.Count == 0)
+            {
+                <tr><td colspan="4" class="empty-state" id="project-flags-empty">No feature flags yet.</td></tr>
+            }
+            else
+            {
+                @foreach (var flag in Model.FeatureFlags.OrderBy(flag => flag.Key))
+                {
+                    <tr id="project-flag-row-@flag.Id">
+                        <td class="code-text fw-semibold">@flag.Key</td>
+                        <td>
+                            <span class="badge @(flag.Enabled ? "bg-success" : "bg-secondary")" id="project-flag-status-@flag.Id">
+                                @(flag.Enabled ? "Enabled" : "Disabled")
+                            </span>
+                        </td>
+                        <td class="text-muted">@(string.IsNullOrWhiteSpace(flag.Description) ? "-" : flag.Description)</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               id="btn-details-project-flag-@flag.Id"
+                               asp-controller="FeatureFlags" asp-action="Details" asp-route-id="@flag.Id">Details</a>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Configuration entries</span>
+        <a class="btn btn-sm btn-outline-primary" id="btn-add-config-to-project"
+           asp-controller="ConfigEntries" asp-action="Create" asp-route-projectId="@Model.Id">+ Add entry</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="project-configs-table">
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Value</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.ConfigEntries.Count == 0)
+            {
+                <tr><td colspan="3" class="empty-state" id="project-configs-empty">No configuration entries yet.</td></tr>
+            }
+            else
+            {
+                @foreach (var entry in Model.ConfigEntries.OrderBy(entry => entry.Key))
+                {
+                    <tr id="project-config-row-@entry.Id">
+                        <td class="code-text fw-semibold">@entry.Key</td>
+                        <td class="value-cell"><code>@entry.Value</code></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               id="btn-details-project-config-@entry.Id"
+                               asp-controller="ConfigEntries" asp-action="Details" asp-route-id="@entry.Id">Details</a>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

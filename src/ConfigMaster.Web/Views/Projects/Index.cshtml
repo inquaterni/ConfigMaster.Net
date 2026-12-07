@@ -1,0 +1,112 @@
+@model ProjectIndexViewModel
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1 class="h3 mb-1" id="projects-title">Projects</h1>
+        <p class="text-muted mb-0">Total: <span id="projects-total-count">@Model.Page.TotalCount</span></p>
+    </div>
+    <a class="btn btn-primary" id="btn-create-project" asp-action="Create">+ Create project</a>
+</div>
+
+<form method="get" asp-action="Index" id="projects-search-form" class="row g-2 mb-3">
+    <input type="hidden" name="pageSize" value="@Model.Page.PageSize" />
+    <div class="col-md-6">
+        <input class="form-control" id="projects-search-input" name="q" value="@Model.Search"
+               placeholder="Search by name or description…" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" id="btn-search-projects" type="submit">Search</button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <div class="col-auto">
+            <a class="btn btn-link" id="btn-clear-projects-search" asp-action="Index">Reset</a>
+        </div>
+    }
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="projects-table">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Description</th>
+                    <th>Created</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Page.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="4" class="empty-state" id="projects-empty">
+                        @(string.IsNullOrWhiteSpace(Model.Search) ? "No projects yet." : "No projects match this search.")
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var project in Model.Page.Items)
+                {
+                    <tr id="project-row-@project.Id">
+                        <td>
+                            <a class="fw-semibold text-decoration-none"
+                               id="btn-details-project-@project.Id"
+                               asp-action="Details"
+                               asp-route-id="@project.Id">@project.Name</a>
+                        </td>
+                        <td class="text-muted">@(string.IsNullOrWhiteSpace(project.Description) ? "-" : project.Description)</td>
+                        <td class="text-muted">@project.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary"
+                               id="btn-edit-project-@project.Id"
+                               asp-action="Edit"
+                               asp-route-id="@project.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger"
+                               id="btn-delete-project-@project.Id"
+                               asp-action="Delete"
+                               asp-route-id="@project.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Page.TotalPages > 1)
+{
+    <nav class="mt-3" id="projects-pagination" aria-label="Project pagination">
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.Page.HasPrevious ? string.Empty : "disabled")">
+                <a class="page-link" id="projects-page-prev"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page.Page - 1)"
+                   asp-route-pageSize="@Model.Page.PageSize"
+                   asp-route-q="@Model.Search">Previous</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.Page.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.Page.Page ? "active" : string.Empty)">
+                    <a class="page-link" id="projects-page-@pageNumber"
+                       asp-action="Index"
+                       asp-route-page="@pageNumber"
+                       asp-route-pageSize="@Model.Page.PageSize"
+                       asp-route-q="@Model.Search">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page.HasNext ? string.Empty : "disabled")">
+                <a class="page-link" id="projects-page-next"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page.Page + 1)"
+                   asp-route-pageSize="@Model.Page.PageSize"
+                   asp-route-q="@Model.Search">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
