@@ -1,0 +1,17 @@
+@model int
+@{
+    ViewData["Title"] = $"Error {Model}";
+    var (title, message) = Model switch
+    {
+        403 => ("Access denied", "This action is disabled in the application settings."),
+        404 => ("Page not found", "The requested record or page does not exist."),
+        _ => ("Something went wrong", "Try returning to the home page.")
+    };
+}
+
+<div class="text-center py-5">
+    <div class="display-3 fw-bold text-secondary" id="status-code">@Model</div>
+    <h1 class="h3 mt-2" id="status-title">@title</h1>
+    <p class="text-muted" id="status-message">@message</p>
+    <a class="btn btn-primary" id="btn-back-home" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>

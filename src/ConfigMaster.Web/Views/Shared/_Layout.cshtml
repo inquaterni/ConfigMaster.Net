@@ -1,0 +1,87 @@
+﻿@inject IOptions<AppSettings> AppSettings
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string NavClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "nav-link active"
+            : "nav-link";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @AppSettings.Value.Service.Name</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" id="brand-home" asp-controller="Home" asp-action="Index">
+                    @AppSettings.Value.Service.Name
+                </a>
+                <button class="navbar-toggler" id="nav-toggle" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#main-nav"
+                        aria-controls="main-nav" aria-expanded="false" aria-label="Navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="main-nav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="@NavClass("Home")" id="nav-home" asp-controller="Home" asp-action="Index">Overview</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="@NavClass("Projects")" id="nav-projects" asp-controller="Projects" asp-action="Index">Projects</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="@NavClass("FeatureFlags")" id="nav-flags" asp-controller="FeatureFlags" asp-action="Index">Feature flags</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="@NavClass("ConfigEntries")" id="nav-configs" asp-controller="ConfigEntries" asp-action="Index">Configuration</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="@NavClass("Settings")" id="nav-settings" asp-controller="Settings" asp-action="Index">Settings</a>
+                        </li>
+                    </ul>
+                    <span class="navbar-text small">
+                        @AppSettings.Value.Service.Environment · @("v" + AppSettings.Value.Service.Version)
+                    </span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4 flex-grow-1">
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success alert-dismissible fade show" id="alert-success" role="alert">
+                @successMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" id="alert-error" role="alert">
+                @errorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="border-top bg-white py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between small text-muted">
+            <span>@AppSettings.Value.Service.Name · @("v" + AppSettings.Value.Service.Version)</span>
+            <span>ASP.NET Core MVC · EF Core · SQLite</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

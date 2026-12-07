@@ -1,0 +1,73 @@
+html {
+    font-size: 15px;
+}
+
+body {
+    background-color: #f6f7fb;
+}
+
+.card {
+    border: 0;
+    box-shadow: 0 0.125rem 0.5rem rgba(15, 23, 42, 0.07);
+}
+
+.stat-value {
+    font-size: 2.15rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.35rem 1rem rgba(15, 23, 42, 0.12);
+}
+
+.code-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.table > :not(caption) > * > * {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.table thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #6c757d;
+    white-space: nowrap;
+}
+
+.value-cell {
+    max-width: 24rem;
+    overflow-wrap: anywhere;
+}
+
+.empty-state {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: #6c757d;
+}
+
+.btn:focus,
+.btn:active:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+}
+
+.navbar-brand {
+    letter-spacing: 0.02em;
+}
+
+.detail-label {
+    color: #6c757d;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
