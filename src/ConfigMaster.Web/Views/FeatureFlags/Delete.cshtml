@@ -1,0 +1,31 @@
+@model FeatureFlag
+@{
+    ViewData["Title"] = "Delete feature flag";
+}
+
+<div class="mb-4">
+    <div class="text-muted small text-uppercase">Feature flags</div>
+    <h1 class="h3 mb-0" id="delete-flag-title">Delete feature flag</h1>
+</div>
+
+<div class="alert alert-warning" id="delete-flag-warning" role="alert">
+    The feature flag will be permanently deleted.
+</div>
+
+<div class="card col-lg-7 mb-3">
+    <div class="card-body">
+        <div class="detail-label">Key</div>
+        <div class="fs-5 fw-semibold code-text mb-3" id="delete-flag-key">@Model.Key</div>
+
+        <div class="detail-label">Project</div>
+        <div class="mb-3" id="delete-flag-project">@(Model.Project?.Name ?? "-")</div>
+
+        <div class="detail-label">Status</div>
+        <div id="delete-flag-status">@(Model.Enabled ? "Enabled" : "Disabled")</div>
+    </div>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" id="delete-flag-form">
+    <button type="submit" class="btn btn-danger" id="btn-confirm-delete-flag">Delete feature flag</button>
+    <a class="btn btn-outline-secondary" id="btn-cancel-delete-flag" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>

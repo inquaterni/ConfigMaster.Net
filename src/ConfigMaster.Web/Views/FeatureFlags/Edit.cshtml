@@ -1,0 +1,48 @@
+@model FeatureFlagEditViewModel
+@{
+    ViewData["Title"] = "Edit feature flag";
+}
+
+<div class="mb-4">
+    <div class="text-muted small text-uppercase">Feature flags</div>
+    <h1 class="h3 mb-0" id="flag-form-title">Edit feature flag</h1>
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="flag-form" class="col-lg-7">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ProjectName" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" id="validation-summary"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Project</label>
+        <input class="form-control" id="flag-project" value="@Model.ProjectName" disabled />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Key"></label>
+        <input class="form-control code-text" asp-for="Key" id="flag-key" maxlength="64"
+               autocomplete="off" />
+        <div class="form-text">2-64 characters: lowercase Latin letters, digits, dots, hyphens or underscores.</div>
+        <span class="text-danger small" asp-validation-for="Key" id="flag-key-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Description"></label>
+        <textarea class="form-control" asp-for="Description" id="flag-description" rows="3" maxlength="500"></textarea>
+        <span class="text-danger small" asp-validation-for="Description" id="flag-description-error"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input class="form-check-input" asp-for="Enabled" id="flag-enabled" />
+        <label class="form-check-label" asp-for="Enabled"></label>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary" id="btn-save-flag">Save changes</button>
+        <a class="btn btn-outline-secondary" id="btn-cancel-flag" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
