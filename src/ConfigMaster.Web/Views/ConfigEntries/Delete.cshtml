@@ -1,0 +1,31 @@
+@model ConfigEntry
+@{
+    ViewData["Title"] = "Delete configuration entry";
+}
+
+<div class="mb-4">
+    <div class="text-muted small text-uppercase">Configuration</div>
+    <h1 class="h3 mb-0" id="delete-config-title">Delete configuration entry</h1>
+</div>
+
+<div class="alert alert-warning" id="delete-config-warning" role="alert">
+    The configuration entry will be permanently deleted.
+</div>
+
+<div class="card col-lg-7 mb-3">
+    <div class="card-body">
+        <div class="detail-label">Key</div>
+        <div class="fs-5 fw-semibold code-text mb-3" id="delete-config-key">@Model.Key</div>
+
+        <div class="detail-label">Project</div>
+        <div class="mb-3" id="delete-config-project">@(Model.Project?.Name ?? "-")</div>
+
+        <div class="detail-label">Value</div>
+        <div class="value-cell" id="delete-config-value"><code>@Model.Value</code></div>
+    </div>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" id="delete-config-form">
+    <button type="submit" class="btn btn-danger" id="btn-confirm-delete-config">Delete configuration entry</button>
+    <a class="btn btn-outline-secondary" id="btn-cancel-delete-config" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>

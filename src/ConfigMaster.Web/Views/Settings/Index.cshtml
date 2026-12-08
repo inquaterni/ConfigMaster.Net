@@ -1,0 +1,91 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="mb-4">
+    <h1 class="h3 mb-1" id="settings-title">Settings</h1>
+    <p class="text-muted mb-0">Current application settings loaded from appsettings.json.</p>
+</div>
+
+<div class="row g-3" id="settings-page">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Service</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-6 detail-label">Name</dt>
+                    <dd class="col-6 text-end" id="settings-service-name">@Model.Settings.Service.Name</dd>
+
+                    <dt class="col-6 detail-label">Version</dt>
+                    <dd class="col-6 text-end" id="settings-service-version">@Model.Settings.Service.Version</dd>
+
+                    <dt class="col-6 detail-label">Environment</dt>
+                    <dd class="col-6 text-end" id="settings-environment">@Model.Settings.Service.Environment</dd>
+
+                    <dt class="col-6 detail-label">Storage</dt>
+                    <dd class="col-6 text-end">SQLite / EF Core</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">API and pagination</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-8 detail-label">Default page size</dt>
+                    <dd class="col-4 text-end" id="settings-default-page-size">@Model.Settings.Api.DefaultPageSize</dd>
+
+                    <dt class="col-8 detail-label">Maximum page size</dt>
+                    <dd class="col-4 text-end" id="settings-max-page-size">@Model.Settings.Api.MaxPageSize</dd>
+
+                    <dt class="col-8 detail-label">Project deletion allowed</dt>
+                    <dd class="col-4 text-end" id="settings-allow-project-deletion">@(Model.Settings.Api.AllowProjectDeletion ? "Yes" : "No")</dd>
+
+                    <dt class="col-8 detail-label">Feature flag deletion allowed</dt>
+                    <dd class="col-4 text-end" id="settings-allow-flag-deletion">@(Model.Settings.Api.AllowFlagDeletion ? "Yes" : "No")</dd>
+
+                    <dt class="col-8 detail-label">Configuration entry deletion allowed</dt>
+                    <dd class="col-4 text-end" id="settings-allow-config-deletion">@(Model.Settings.Api.AllowConfigDeletion ? "Yes" : "No")</dd>
+
+                    <dt class="col-8 detail-label">Project description required</dt>
+                    <dd class="col-4 text-end" id="settings-require-project-description">@(Model.Settings.Api.RequireProjectDescription ? "Yes" : "No")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Feature flags</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-8 detail-label">Enabled by default</dt>
+                    <dd class="col-4 text-end" id="settings-feature-flag-default-enabled">@(Model.Settings.FeatureFlags.DefaultEnabled ? "Yes" : "No")</dd>
+
+                    <dt class="col-8 detail-label">Maximum per project</dt>
+                    <dd class="col-4 text-end" id="settings-max-flags-per-project">@Model.Settings.FeatureFlags.MaxPerProject</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Configuration</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-8 detail-label">Maximum value length</dt>
+                    <dd class="col-4 text-end" id="settings-max-config-value-length">@Model.Settings.ConfigEntries.MaxValueLength</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p class="text-muted small mt-3">
+    This page is read-only. Change values in
+    <code>src/ConfigMaster.Web/appsettings.json</code> and restart the application.
+</p>

@@ -1,0 +1,47 @@
+@model ConfigEntryCreateViewModel
+@{
+    ViewData["Title"] = "New configuration entry";
+}
+
+<div class="mb-4">
+    <div class="text-muted small text-uppercase">Configuration</div>
+    <h1 class="h3 mb-0" id="config-form-title">New configuration entry</h1>
+</div>
+
+<form asp-action="Create" method="post" id="config-form" class="col-lg-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" id="validation-summary"></div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="ProjectId"></label>
+        <select class="form-select" asp-for="ProjectId" id="config-project"
+                asp-items="@(new SelectList(Model.AvailableProjects, nameof(Project.Id), nameof(Project.Name)))">
+            <option value="">Select a project</option>
+        </select>
+        <span class="text-danger small" asp-validation-for="ProjectId" id="config-project-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Key"></label>
+        <input class="form-control code-text" asp-for="Key" id="config-key" maxlength="64"
+               autocomplete="off" placeholder="max_upload_size_mb" />
+        <div class="form-text">2-64 characters: lowercase Latin letters, digits, dots, hyphens or underscores.</div>
+        <span class="text-danger small" asp-validation-for="Key" id="config-key-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Value"></label>
+        <textarea class="form-control" asp-for="Value" id="config-value" rows="4"
+                  maxlength="@Model.MaxValueLength"></textarea>
+        <div class="form-text">Maximum length: <span id="config-max-value-length">@Model.MaxValueLength</span> characters.</div>
+        <span class="text-danger small" asp-validation-for="Value" id="config-value-error"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary" id="btn-save-config">Create entry</button>
+        <a class="btn btn-outline-secondary" id="btn-cancel-config" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

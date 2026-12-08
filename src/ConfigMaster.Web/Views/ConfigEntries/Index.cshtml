@@ -1,0 +1,122 @@
+@model ConfigEntryIndexViewModel
+@{
+    ViewData["Title"] = "Configuration";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1 class="h3 mb-1" id="configs-title">Configuration entries</h1>
+        <p class="text-muted mb-0">Total: <span id="configs-total-count">@Model.Page.TotalCount</span></p>
+    </div>
+    <a class="btn btn-primary" id="btn-create-config"
+       asp-action="Create" asp-route-projectId="@Model.ProjectId">+ Create entry</a>
+</div>
+
+<form method="get" asp-action="Index" id="configs-search-form" class="row g-2 mb-3">
+    <input type="hidden" name="pageSize" value="@Model.Page.PageSize" />
+    <div class="col-md-4">
+        <select class="form-select" id="configs-project-filter" name="projectId"
+                asp-items="@(new SelectList(Model.AvailableProjects, nameof(Project.Id), nameof(Project.Name), Model.ProjectId))">
+            <option value="">All projects</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <input class="form-control" id="configs-search-input" name="q" value="@Model.Search"
+               placeholder="Search by key, value or project…" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" id="btn-filter-configs" type="submit">Filter</button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Search) || Model.ProjectId.HasValue)
+    {
+        <div class="col-auto">
+            <a class="btn btn-link" id="btn-clear-configs-filter" asp-action="Index">Reset</a>
+        </div>
+    }
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="configs-table">
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Project</th>
+                    <th>Value</th>
+                    <th>Created</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Page.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="empty-state" id="configs-empty">
+                        @(string.IsNullOrWhiteSpace(Model.Search) && !Model.ProjectId.HasValue
+                            ? "No configuration entries yet."
+                            : "No configuration entries match this filter.")
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var entry in Model.Page.Items)
+                {
+                    <tr id="config-row-@entry.Id">
+                        <td class="code-text fw-semibold">
+                            <a class="text-decoration-none" id="btn-details-config-@entry.Id"
+                               asp-action="Details" asp-route-id="@entry.Id">@entry.Key</a>
+                        </td>
+                        <td>@(entry.Project?.Name ?? "-")</td>
+                        <td class="value-cell"><code>@entry.Value</code></td>
+                        <td class="text-muted">@entry.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary"
+                               id="btn-edit-config-@entry.Id"
+                               asp-action="Edit" asp-route-id="@entry.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger"
+                               id="btn-delete-config-@entry.Id"
+                               asp-action="Delete" asp-route-id="@entry.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Page.TotalPages > 1)
+{
+    <nav class="mt-3" id="configs-pagination" aria-label="Configuration entry pagination">
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.Page.HasPrevious ? string.Empty : "disabled")">
+                <a class="page-link" id="configs-page-prev"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page.Page - 1)"
+                   asp-route-pageSize="@Model.Page.PageSize"
+                   asp-route-projectId="@Model.ProjectId"
+                   asp-route-q="@Model.Search">Previous</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.Page.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.Page.Page ? "active" : string.Empty)">
+                    <a class="page-link" id="configs-page-@pageNumber"
+                       asp-action="Index"
+                       asp-route-page="@pageNumber"
+                       asp-route-pageSize="@Model.Page.PageSize"
+                       asp-route-projectId="@Model.ProjectId"
+                       asp-route-q="@Model.Search">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page.HasNext ? string.Empty : "disabled")">
+                <a class="page-link" id="configs-page-next"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page.Page + 1)"
+                   asp-route-pageSize="@Model.Page.PageSize"
+                   asp-route-projectId="@Model.ProjectId"
+                   asp-route-q="@Model.Search">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

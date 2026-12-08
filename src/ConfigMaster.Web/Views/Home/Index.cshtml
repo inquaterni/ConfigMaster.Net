@@ -1,0 +1,126 @@
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Overview";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1" id="dashboard-title">System overview</h1>
+        <p class="text-muted mb-0">Centralized management of projects, feature flags and configuration.</p>
+    </div>
+    <a class="btn btn-primary" id="btn-dashboard-create-project" asp-controller="Projects" asp-action="Create">
+        + Create project
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Projects</div>
+                <div class="stat-value" id="dashboard-projects-count">@Model.Summary.ProjectCount</div>
+                <a class="small text-decoration-none" asp-controller="Projects" asp-action="Index">View →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Feature flags</div>
+                <div class="stat-value" id="dashboard-flags-count">@Model.Summary.FeatureFlagCount</div>
+                <a class="small text-decoration-none" asp-controller="FeatureFlags" asp-action="Index">View →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Enabled</div>
+                <div class="stat-value text-success" id="dashboard-enabled-flags-count">@Model.Summary.EnabledFeatureFlagCount</div>
+                <span class="small text-muted">of @Model.Summary.FeatureFlagCount flags</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Configuration</div>
+                <div class="stat-value" id="dashboard-configs-count">@Model.Summary.ConfigEntryCount</div>
+                <a class="small text-decoration-none" asp-controller="ConfigEntries" asp-action="Index">View →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Recent projects</span>
+                <a class="small text-decoration-none" id="dashboard-all-projects" asp-controller="Projects" asp-action="Index">All projects →</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="dashboard-recent-projects">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Description</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.Summary.RecentProjects.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="3" class="empty-state" id="dashboard-projects-empty">
+                                No projects yet. Create your first project to get started.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var project in Model.Summary.RecentProjects)
+                        {
+                            <tr id="dashboard-project-row-@project.Id">
+                                <td>
+                                    <a class="fw-semibold text-decoration-none"
+                                       id="dashboard-project-link-@project.Id"
+                                       asp-controller="Projects"
+                                       asp-action="Details"
+                                       asp-route-id="@project.Id">@project.Name</a>
+                                </td>
+                                <td class="text-muted">@(string.IsNullOrWhiteSpace(project.Description) ? "-" : project.Description)</td>
+                                <td class="text-muted">@project.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Service status</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-6 detail-label">Service</dt>
+                    <dd class="col-6 text-end" id="dashboard-service-name">@Model.Service.Name</dd>
+
+                    <dt class="col-6 detail-label">Version</dt>
+                    <dd class="col-6 text-end" id="dashboard-service-version">@Model.Service.Version</dd>
+
+                    <dt class="col-6 detail-label">Environment</dt>
+                    <dd class="col-6 text-end" id="dashboard-environment">@Model.Service.Environment</dd>
+
+                    <dt class="col-6 detail-label">Storage</dt>
+                    <dd class="col-6 text-end">SQLite / EF Core</dd>
+
+                    <dt class="col-6 detail-label">Status</dt>
+                    <dd class="col-6 text-end"><span class="badge bg-success">Operational</span></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

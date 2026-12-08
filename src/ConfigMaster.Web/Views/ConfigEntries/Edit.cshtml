@@ -1,0 +1,45 @@
+@model ConfigEntryEditViewModel
+@{
+    ViewData["Title"] = "Edit configuration entry";
+}
+
+<div class="mb-4">
+    <div class="text-muted small text-uppercase">Configuration</div>
+    <h1 class="h3 mb-0" id="config-form-title">Edit configuration entry</h1>
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="config-form" class="col-lg-7">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ProjectName" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" id="validation-summary"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Project</label>
+        <input class="form-control" id="config-project" value="@Model.ProjectName" disabled />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Key"></label>
+        <input class="form-control code-text" asp-for="Key" id="config-key" maxlength="64"
+               autocomplete="off" />
+        <div class="form-text">2-64 characters: lowercase Latin letters, digits, dots, hyphens or underscores.</div>
+        <span class="text-danger small" asp-validation-for="Key" id="config-key-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Value"></label>
+        <textarea class="form-control" asp-for="Value" id="config-value" rows="4"
+                  maxlength="@Model.MaxValueLength"></textarea>
+        <div class="form-text">Maximum length: <span id="config-max-value-length">@Model.MaxValueLength</span> characters.</div>
+        <span class="text-danger small" asp-validation-for="Value" id="config-value-error"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary" id="btn-save-config">Save changes</button>
+        <a class="btn btn-outline-secondary" id="btn-cancel-config" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
