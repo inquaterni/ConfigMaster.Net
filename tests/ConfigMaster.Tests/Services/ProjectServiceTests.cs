@@ -161,4 +161,165 @@ public sealed class ProjectServiceTests
             repository => repository.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
+
+    [Fact]
+    public async Task CreateAsync_NameAtMaxLength_ReturnsSuccess()
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act
+        var result = await service.CreateAsync(
+            new ProjectInput(new string('a', 100), "Description"));
+
+        // Assert
+        Assert.True(result.Succeeded);
+        Assert.Equal(100, result.Value!.Name.Length);
+    }
+
+    [Fact]
+    public async Task CreateAsync_DescriptionExceedsMaxLength_ReturnsValidationError()
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act
+        var result = await service.CreateAsync(
+            new ProjectInput("Web App", new string('d', 1001)));
+
+        // Assert
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceError.Validation, result.ErrorType);
+        Assert.Equal("Project description cannot exceed 1000 characters.", result.Error);
+    }
+
+    [Fact]
+    public async Task CreateAsync_DescriptionAtMaxLength_ReturnsSuccess()
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act
+        var result = await service.CreateAsync(
+            new ProjectInput("Web App", new string('d', 1000)));
+
+        // Assert
+        Assert.True(result.Succeeded);
+        Assert.Equal(1000, result.Value!.Description.Length);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ExistingProject_DeletesProject()
+    {
+        // Arrange
+        var service = CreateService();
+        var id = Guid.NewGuid();
+        _projects
+            .Setup(repository => repository.DeleteAsync(id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        // Act
+        var result = await service.DeleteAsync(id);
+
+        // Assert
+        Assert.True(result.Succeeded);
+        _projects.Verify(
+            repository => repository.DeleteAsync(id, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ProjectNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        var service = CreateService();
+        var id = Guid.NewGuid();
+        _projects
+            .Setup(repository => repository.DeleteAsync(id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        // Act
+        var result = await service.DeleteAsync(id);
+
+        // Assert
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceError.NotFound, result.ErrorType);
+        Assert.Equal("Project not found.", result.Error);
+    }
+
+    [Fact]
+    public async Task GetPagedAsync_ZeroPageSize_UsesDefaultPageSize()
+    {
+        // Arrange
+        var service = CreateService();
+        _projects
+            .Setup(repository => repository.GetPagedAsync(
+                1, 2, string.Empty, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Project>([], 1, 2, 0));
+
+        // Act
+        await service.GetPagedAsync(1, 0, null);
+
+        // Assert
+        _projects.Verify(
+            repository => repository.GetPagedAsync(1, 2, string.Empty, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task GetPagedAsync_PageSizeAboveMax_ClampsToMaxPageSize()
+    {
+        // Arrange
+        var service = CreateService();
+        _projects
+            .Setup(repository => repository.GetPagedAsync(
+                1, 50, string.Empty, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Project>([], 1, 50, 0));
+
+        // Act
+        await service.GetPagedAsync(1, 51, null);
+
+        // Assert
+        _projects.Verify(
+            repository => repository.GetPagedAsync(1, 50, string.Empty, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task GetPagedAsync_PageSizeAtMax_KeepsValue()
+    {
+        // Arrange
+        var service = CreateService();
+        _projects
+            .Setup(repository => repository.GetPagedAsync(
+                1, 50, string.Empty, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Project>([], 1, 50, 0));
+
+        // Act
+        await service.GetPagedAsync(1, 50, null);
+
+        // Assert
+        _projects.Verify(
+            repository => repository.GetPagedAsync(1, 50, string.Empty, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task GetPagedAsync_PageBelowOne_UsesFirstPage()
+    {
+        // Arrange
+        var service = CreateService();
+        _projects
+            .Setup(repository => repository.GetPagedAsync(
+                1, 2, string.Empty, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Project>([], 1, 2, 0));
+
+        // Act
+        await service.GetPagedAsync(0, 0, null);
+
+        // Assert
+        _projects.Verify(
+            repository => repository.GetPagedAsync(1, 2, string.Empty, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
 }

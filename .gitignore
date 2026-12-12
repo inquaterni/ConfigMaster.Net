@@ -16,3 +16,5 @@ src/ConfigMaster.Web/App_Data/*.db-wal
 # Logs
 logs/
 *.log
+
+KPICOURSEWORK

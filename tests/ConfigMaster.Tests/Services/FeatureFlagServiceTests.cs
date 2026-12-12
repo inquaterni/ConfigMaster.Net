@@ -331,4 +331,198 @@ public sealed class FeatureFlagServiceTests
             repository => repository.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
+
+    [Fact]
+    public async Task CreateAsync_KeyTooShort_ReturnsValidationError()
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act
+        var result = await service.CreateAsync(
+            new FeatureFlagCreateInput(Guid.NewGuid(), "a", true, "Description"));
+
+        // Assert
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceError.Validation, result.ErrorType);
+        Assert.Equal("Key must be between 2 and 64 characters.", result.Error);
+    }
+
+    [Fact]
+    public async Task CreateAsync_KeyAtMinLength_ReturnsSuccess()
+    {
+        // Arrange
+        var projectId = Guid.NewGuid();
+        var service = CreateService();
+        _projects
+            .Setup(repository => repository.ExistsAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        _flags
+            .Setup(repository => repository.CountByProjectAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(0);
+        _flags
+            .Setup(repository => repository.GetByProjectAndKeyAsync(
+                projectId, "ab", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((FeatureFlag?)null);
+
+        // Act
+        var result = await service.CreateAsync(
+            new FeatureFlagCreateInput(projectId, "ab", true, "Description"));
+
+        // Assert
+        Assert.True(result.Succeeded);
+        Assert.Equal("ab", result.Value!.Key);
+    }
+
+    [Fact]
+    public async Task CreateAsync_KeyTooLong_ReturnsValidationError()
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act
+        var result = await service.CreateAsync(
+            new FeatureFlagCreateInput(
+                Guid.NewGuid(), "a" + new string('b', 64), true, "Description"));
+
+        // Assert
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceError.Validation, result.ErrorType);
+        Assert.Equal("Key must be between 2 and 64 characters.", result.Error);
+    }
+
+    [Fact]
+    public async Task CreateAsync_KeyAtMaxLength_ReturnsSuccess()
+    {
+        // Arrange
+        var projectId = Guid.NewGuid();
+        var service = CreateService();
+        var key = "a" + new string('b', 63);
+        _projects
+            .Setup(repository => repository.ExistsAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        _flags
+            .Setup(repository => repository.CountByProjectAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(0);
+        _flags
+            .Setup(repository => repository.GetByProjectAndKeyAsync(
+                projectId, key, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((FeatureFlag?)null);
+
+        // Act
+        var result = await service.CreateAsync(
+            new FeatureFlagCreateInput(projectId, key, true, "Description"));
+
+        // Assert
+        Assert.True(result.Succeeded);
+        Assert.Equal(key, result.Value!.Key);
+    }
+
+    [Fact]
+    public async Task CreateAsync_DescriptionExceedsMaxLength_ReturnsValidationError()
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act
+        var result = await service.CreateAsync(
+            new FeatureFlagCreateInput(
+                Guid.NewGuid(), "dark_mode", true, new string('d', 501)));
+
+        // Assert
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceError.Validation, result.ErrorType);
+        Assert.Equal("Flag description cannot exceed 500 characters.", result.Error);
+    }
+
+    [Fact]
+    public async Task CreateAsync_DescriptionAtMaxLength_ReturnsSuccess()
+    {
+        // Arrange
+        var projectId = Guid.NewGuid();
+        var service = CreateService();
+        _projects
+            .Setup(repository => repository.ExistsAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        _flags
+            .Setup(repository => repository.CountByProjectAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(0);
+        _flags
+            .Setup(repository => repository.GetByProjectAndKeyAsync(
+                projectId, "dark_mode", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((FeatureFlag?)null);
+
+        // Act
+        var result = await service.CreateAsync(
+            new FeatureFlagCreateInput(
+                projectId, "dark_mode", true, new string('d', 500)));
+
+        // Assert
+        Assert.True(result.Succeeded);
+        Assert.Equal(500, result.Value!.Description.Length);
+    }
+
+    [Fact]
+    public async Task CreateAsync_BelowMaxFlags_ReturnsSuccess()
+    {
+        // Arrange
+        var projectId = Guid.NewGuid();
+        var service = CreateService();
+        _projects
+            .Setup(repository => repository.ExistsAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        _flags
+            .Setup(repository => repository.CountByProjectAsync(projectId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(4);
+        _flags
+            .Setup(repository => repository.GetByProjectAndKeyAsync(
+                projectId, "dark_mode", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((FeatureFlag?)null);
+
+        // Act
+        var result = await service.CreateAsync(
+            new FeatureFlagCreateInput(projectId, "dark_mode", true, "Description"));
+
+        // Assert
+        Assert.True(result.Succeeded);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ExistingFlag_DeletesFlag()
+    {
+        // Arrange
+        var service = CreateService();
+        var id = Guid.NewGuid();
+        _flags
+            .Setup(repository => repository.DeleteAsync(id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        // Act
+        var result = await service.DeleteAsync(id);
+
+        // Assert
+        Assert.True(result.Succeeded);
+        _flags.Verify(
+            repository => repository.DeleteAsync(id, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_FlagNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        var service = CreateService();
+        var id = Guid.NewGuid();
+        _flags
+            .Setup(repository => repository.DeleteAsync(id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        // Act
+        var result = await service.DeleteAsync(id);
+
+        // Assert
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceError.NotFound, result.ErrorType);
+        Assert.Equal("Feature flag not found.", result.Error);
+    }
 }
